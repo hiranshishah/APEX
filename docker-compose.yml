@@ -1,0 +1,28 @@
+# ── APEX Local Development ───────────────────────────────────────
+# Usage: docker-compose up
+# Starts the backend API locally on port 8000.
+# Frontend runs separately: cd frontend && npm start
+
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8080"
+    env_file:
+      - ./backend/.env
+    environment:
+      - PORT=8080
+      - DEBUG=true
+    volumes:
+      # Mount service account JSON for local dev (not needed on Cloud Run)
+      - ./backend/firebase-service-account.json:/app/firebase-service-account.json:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
